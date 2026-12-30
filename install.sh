@@ -1,20 +1,21 @@
 #!/bin/sh
 # Crew server: install or update with one command (as root):
 #
-#   curl -fsSL https://github.com/EmadNajafi/crew-server/releases/latest/download/install.sh | sudo sh
+#   curl -fsSL https://crew.gamesclub.top/releases/latest/download/install.sh | sudo sh
 #
 # Options (environment variables):
 #   CREW_PORT=7700            UDP+TCP port
 #   CREW_NAME="My Server"     name shown in the app (first install only)
 #   CREW_ADDRESS=1.2.3.4      the address people will use (default: detected)
-#   CREW_BASE=<url or dir>    where to get the files (default: GitHub release)
+#   CREW_BASE=<url or dir>    where to get the files (default: Crew's site, or GitHub)
 #
 # Running it again updates the server and keeps accounts, channels and the
 # certificate. It needs a 64-bit Linux with systemd (Ubuntu, Debian, ...).
 set -eu
 
 REPO="EmadNajafi/crew-server"
-BASE="${CREW_BASE:-https://github.com/$REPO/releases/latest/download}"
+SITE=https://crew.gamesclub.top/releases/latest/download
+BASE="${CREW_BASE:-$SITE}"
 PORT="${CREW_PORT:-7700}"
 NAME="${CREW_NAME:-Crew}"
 DATA=/var/lib/crew
@@ -39,7 +40,7 @@ fetch() {
     case "$BASE" in
         http://* | https://*)
             if command -v curl >/dev/null 2>&1; then
-                curl -fsSL --retry 3 -o "$2" "$BASE/$1"
+                curl -fsSL --connect-timeout 10 --retry 3 -o "$2" "$BASE/$1"
             elif command -v wget >/dev/null 2>&1; then
                 wget -q -O "$2" "$BASE/$1"
             else
@@ -51,6 +52,10 @@ fetch() {
 
 say "== Crew server installer"
 say "downloading the server..."
+# Crew's own site can't be reached: everything from GitHub.
+if [ "$BASE" = "$SITE" ] && ! fetch "crew-server-linux-$ARCH.sha256" "$TMP/sum" 2>/dev/null; then
+    BASE="https://github.com/$REPO/releases/latest/download"
+fi
 fetch "crew-server-linux-$ARCH" "$TMP/crew-server" || die "download failed ($BASE)"
 fetch "crew-server-linux-$ARCH.sha256" "$TMP/sum" || die "download failed (checksum)"
 EXPECTED=$(cut -d' ' -f1 < "$TMP/sum")
@@ -199,7 +204,7 @@ elif [ -n "$OWNER" ]; then
 fi
 say ""
 say "  Friends: \"+ Join a server\" with the address above."
-say "  App download: https://github.com/$REPO/releases/latest/download/CrewSetup.exe"
+say "  App download: https://crew.gamesclub.top/"
 say ""
 say "  Open port $PORT for BOTH UDP and TCP in your hosting"
 say "  provider's firewall panel, if it has one."

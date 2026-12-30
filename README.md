@@ -2,17 +2,19 @@
 
 A light voice-chat server for gamers (voice, channels, text chat, screen sharing). Runs on the smallest VPS: a few MB of RAM.
 
+Website: https://crew.gamesclub.top
+
 ## Install (one command)
 
 On a 64-bit Linux VPS with systemd (Ubuntu, Debian, ...), as root:
 
 ```bash
-curl -fsSL https://github.com/EmadNajafi/crew-server/releases/latest/download/install.sh | sudo sh
+curl -fsSL https://crew.gamesclub.top/releases/latest/download/install.sh | sudo sh
 ```
 
 At the end it shows your **server address** and a one-time **OWNER CODE**. In the Crew app press **"I set up a new server"**, enter the address, the owner code, and the username and password you want: that account becomes the owner.
 
-Your friends download the app ([CrewSetup.exe](https://github.com/EmadNajafi/crew-server/releases/latest/download/CrewSetup.exe)), press **"+ Join a server"** and enter the address.
+Your friends download the app ([CrewSetup.exe](https://crew.gamesclub.top/releases/latest/download/CrewSetup.exe)), press **"+ Join a server"** and enter the address.
 
 **Open port 7700 for both UDP and TCP** in your hosting provider's firewall panel, if it has one.
 
@@ -37,7 +39,7 @@ The server runs as its own `crew` user, keeps its data in `/var/lib/crew`, is ca
 روی یک VPS لینوکسی ۶۴ بیتی، با کاربر root این دستور را اجرا کنید:
 
 ```bash
-curl -fsSL https://github.com/EmadNajafi/crew-server/releases/latest/download/install.sh | sudo sh
+curl -fsSL https://crew.gamesclub.top/releases/latest/download/install.sh | sudo sh
 ```
 
 در پایان، **آدرس سرور** و یک **کد مالکیت (OWNER CODE)** نمایش داده می‌شود. در برنامه‌ی Crew دکمه‌ی **«I set up a new server»** را بزنید و آدرس، کد مالکیت، و نام کاربری و رمز دلخواهتان را وارد کنید. آن حساب مالک سرور می‌شود.
