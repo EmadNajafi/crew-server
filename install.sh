@@ -70,30 +70,6 @@ if [ -f /etc/systemd/system/pazhvak.service ]; then
     [ -d /var/lib/pazhvak ] && [ ! -e "$DATA" ] && mv /var/lib/pazhvak "$DATA"
     rm -f /etc/systemd/system/pazhvak.service /usr/local/bin/pazhvak-server
 fi
-# Migrate a server installed under the project's second name (Lion and Sun):
-# the same data folder (accounts, channels, the certificate) and settings.
-OLD_UNIT=/etc/systemd/system/lionsun.service
-OLD_CLI=""
-if [ -f "$OLD_UNIT" ]; then
-    say "migrating the old 'lionsun' service to 'crew' (accounts, channels and the certificate are kept)"
-    systemctl stop lionsun 2>/dev/null || true
-    systemctl disable lionsun >/dev/null 2>&1 || true
-    if [ -d /var/lib/lionsun ] && [ ! -e "$DATA" ]; then
-        mv /var/lib/lionsun "$DATA"
-    fi
-    if [ ! -f "$UNIT" ]; then
-        sed -e 's/LIONSUN_/CREW_/g' \
-            -e 's#/var/lib/lionsun#/var/lib/crew#g' \
-            -e 's#/usr/local/bin/lionsun-server#/usr/local/bin/crew-server#g' \
-            -e 's/^User=lionsun$/User=crew/' -e 's/^Group=lionsun$/Group=crew/' \
-            -e 's/^StateDirectory=lionsun$/StateDirectory=crew/' \
-            -e 's/CREW_NAME=Lion and Sun"/CREW_NAME=Crew"/' \
-            -e 's/Lion and Sun voice server/Crew voice server/' "$OLD_UNIT" > "$UNIT"
-    fi
-    rm -f "$OLD_UNIT" /usr/local/bin/lionsun-server
-    id lionsun >/dev/null 2>&1 && userdel lionsun 2>/dev/null || true
-    OLD_CLI=1
-fi
 mkdir -p "$DATA"
 chown -R crew:crew "$DATA"
 chmod 700 "$DATA"
@@ -108,12 +84,6 @@ install -m 0755 "$TMP/crew-server" "$BIN.new"
 mv "$BIN.new" "$BIN"
 # The server console: sudo crew help
 "$BIN" --write-cli /usr/local/bin/crew || say "warning: couldn't install the crew command"
-# The old command still works for people used to it: it runs the new one.
-if [ -n "$OLD_CLI" ]; then
-    printf '#!/bin/sh\n# Lion and Sun is now Crew: this runs the crew command.\nexec /usr/local/bin/crew "$@"\n' > /usr/local/bin/lionsun
-    chmod 755 /usr/local/bin/lionsun
-fi
-
 if [ ! -f "$UNIT" ]; then
     cat > "$UNIT" <<EOF
 [Unit]

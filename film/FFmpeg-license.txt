@@ -1,12 +1,12 @@
-lsfilm.dll, which plays films in Lion and Sun's cinema, contains parts of
+lsfilm.dll, which plays films in Crew's cinema, contains parts of
 FFmpeg 8.1.4 (https://ffmpeg.org), used under the GNU Lesser General Public
-License, version 2.1 or later. FFmpeg belongs to its authors; Lion and Sun
+License, version 2.1 or later. FFmpeg belongs to its authors; Crew
 isn't made or endorsed by them.
 
 FFmpeg's unchanged source: https://ffmpeg.org/releases/ffmpeg-8.1.4.tar.xz
 Our part of the library (lsfilm.c) and the script that builds it, so that you
 can build lsfilm.dll yourself and put it in this folder:
-https://github.com/EmadNajafi/lionandsun-server (folder film)
+https://github.com/EmadNajafi/crew-server (folder film)
 
 ------------------------------------------------------------------------
 

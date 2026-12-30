@@ -1,7 +1,5 @@
 # Crew server
 
-*(Formerly Lion and Sun. A server installed under the old name is moved over by the same command: accounts, channels and the certificate are kept.)*
-
 A light voice-chat server for gamers (voice, channels, text chat, screen sharing). Runs on the smallest VPS: a few MB of RAM.
 
 ## Install (one command)

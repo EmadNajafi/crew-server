@@ -1,22 +1,32 @@
-/* lsfilm.dll: a small door to FFmpeg for Lion and Sun's cinema. One handle
+/* lsfilm.dll: a small door to FFmpeg for Crew's cinema. One handle
  * reads one track (picture, sound or subtitles) of a film file.
  *
  * FFmpeg (https://ffmpeg.org) is used under the LGPL 2.1 or later; this file
  * is under the same licence. build-ffmpeg.sh builds both. */
+#ifdef _WIN32
 #define COBJMACROS
 #include <initguid.h>
 #include <d3d11.h>
+#endif
 #include <libavcodec/avcodec.h>
 #include <libavformat/avformat.h>
 #include <libavutil/avstring.h>
 #include <libavutil/channel_layout.h>
 #include <libavutil/hwcontext.h>
+#ifdef _WIN32
 #include <libavutil/hwcontext_d3d11va.h>
+#endif
 #include <libavutil/opt.h>
 #include <libswresample/swresample.h>
 #include <libswscale/swscale.h>
 
+#ifdef _WIN32
 #define API __declspec(dllexport)
+#else
+/* Android (liblsfilm.so): pictures are decoded in software, into memory. */
+#define API __attribute__((visibility("default")))
+typedef void ID3D11Device;
+#endif
 #define LSF_VERSION 1
 enum { PICTURE = 0, SOUND = 1, SUBS = 2 };
 
@@ -71,12 +81,14 @@ static void err_text(char *err, int cap, const char *what, int code) {
     snprintf(err, cap, "%s%s%s", what, code ? ": " : "", b);
 }
 
+#ifdef _WIN32
 static enum AVPixelFormat pick(AVCodecContext *c, const enum AVPixelFormat *f) {
     (void)c;
     for (const enum AVPixelFormat *p = f; *p != AV_PIX_FMT_NONE; p++)
         if (*p == AV_PIX_FMT_D3D11) return *p;
     return avcodec_default_get_format(c, f);
 }
+#endif
 
 API int lsf_version(void) { return LSF_VERSION; }
 
@@ -125,6 +137,7 @@ API Film *lsf_open(const char *path, int kind, int track, ID3D11Device *device, 
     avcodec_parameters_to_context(f->dec, f->st->codecpar);
     f->dec->pkt_timebase = f->st->time_base;
     f->dec->thread_count = kind == PICTURE ? 0 : 1;
+#ifdef _WIN32
     if (kind == PICTURE && device) {
         f->hw = av_hwdevice_ctx_alloc(AV_HWDEVICE_TYPE_D3D11VA);
         if (f->hw) {
@@ -138,6 +151,9 @@ API Film *lsf_open(const char *path, int kind, int track, ID3D11Device *device, 
             }
         }
     }
+#else
+    (void)device;
+#endif
     if ((r = avcodec_open2(f->dec, c, NULL)) < 0) { err_text(err, cap, "the film can't be decoded", r); goto fail; }
     return f;
 fail:
@@ -226,6 +242,7 @@ static int picture(Film *f, FilmPiece *o) {
     o->ms = to_ms(f, fr->best_effort_timestamp);
     o->width = fr->width & ~1;
     o->height = fr->height & ~1;
+#ifdef _WIN32
     if (fr->format == AV_PIX_FMT_D3D11) {
         AVFrame *c = av_frame_clone(fr);
         av_frame_unref(fr);
@@ -235,6 +252,7 @@ static int picture(Film *f, FilmPiece *o) {
         o->slice = (int)(intptr_t)c->data[1];
         return 1;
     }
+#endif
     f->sws = sws_getCachedContext(f->sws, fr->width, fr->height, fr->format, o->width, o->height, AV_PIX_FMT_NV12, SWS_FAST_BILINEAR, NULL, NULL, NULL);
     if (!f->sws) { av_frame_unref(fr); return AVERROR(EINVAL); }
     if (!f->nv12 || f->nv12->width != o->width || f->nv12->height != o->height) {
